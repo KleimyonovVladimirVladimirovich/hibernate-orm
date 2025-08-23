@@ -1,86 +1,117 @@
 package container;
 
+import container.manager.CourseManager;
+import container.manager.GroupManager;
+import container.manager.ProfileManager;
+import entity.Course;
+import entity.Group;
+import entity.Profiles;
 import entity.Universities;
+import container.manager.UniversityManager;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.attribute.GroupPrincipal;
 import java.util.List;
 
 
 @Component
 public class Service {
     public static void main(String[] args) {
-       AnnotationConfigApplicationContext context =
-               new AnnotationConfigApplicationContext("container");
-        SessionFactory sessionFactory = context.getBean(SessionFactory.class);
-        Session session = sessionFactory.openSession();
+     AnnotationConfigApplicationContext context =
+             new AnnotationConfigApplicationContext("container");
 
-        Universities universities = new Universities("SPbU", "301", "22.000", "4.7", "5.0");
-        Universities universities1 = new Universities("MSU", "259", "", "", "");
-        Universities universities2 = new Universities("MIPFI", "150", "","","");
-        //все модифицирующие добавления должны быть в транзакциях
-        session.beginTransaction();
-        session.persist(universities);
-        session.persist(universities1);
-        session.getTransaction().commit();
+     SessionFactory sessionFactory = context.getBean(SessionFactory.class);
 
-        Universities uni = session.get(Universities.class, 1L);
-        System.out.println("University with 1'st Primary Key: " + uni);
+     UniversityManager universityManager = context.getBean(UniversityManager.class);
+     GroupManager groupManager = context.getBean(GroupManager.class);
+     ProfileManager profileManager = context.getBean(ProfileManager.class);
+     CourseManager courseManager = context.getBean(CourseManager.class);
 
-        Universities uni2 = session.createQuery(
-                "SELECT s FROM Universities s WHERE s.id = :id", Universities.class)
-                        .setParameter("id",1)
-                                .getSingleResult(); //На языке GPQL
-
-        System.out.println("University with 1'st Primary Key: " + uni2);
+        Group group = new Group("1",2023L);
+        Group group1 = new Group("2", 2024L);
 
 
+     Universities universities = new Universities("SPbU", "301", "22.000", "4.7", "5.0",group);
+     Universities universities1 = new Universities("MSU", "259", "", "", "",group);
+     Universities universities2 = new Universities("MIPFI", "150", "", "", "",group1);
 
-        session.beginTransaction();
-        Universities uniUpdate = session.get(Universities.class, 2L);
-        uniUpdate.setUni_rating("4.7");
-        uniUpdate.setHow_many_students("30.000");
-        session.getTransaction().commit();
+        Profiles profiles = new Profiles("ул.Менделеевская 5","3200$","Hic tuta perrenat",universities);
+        Profiles profiles1 = new Profiles("ул.Анонимусов","2200$","Chinazes",universities1);
 
+        Course course = new Course("Math", "applied science");
+        Course course1 = new Course("Physics", "applied science");
+        Course course2 = new Course("English", "Graduation");
+        universityManager.entityRelation(universities, profiles);
+        universityManager.entityRelation(universities1, profiles1);
 
-        session.beginTransaction();
-        Universities uniDelete = session.get(Universities.class, 2L);
-        session.remove(uniDelete);
+        groupManager.saveGroup(group);
+        groupManager.saveGroup(group1);
 
-        session.createQuery("DELETE FROM Universities s WHERE s.id = 2")
-                        .executeUpdate();
-        session.getTransaction().commit();
-
-        List<Universities> allUni = session
-                .createQuery("SELECT s FROM Universities s", Universities.class)
-                .list();
-
-        session.beginTransaction();
-        session.persist(universities2);
-
-        session.getTransaction().commit();
-
-        session.beginTransaction();
-           Universities updateMipfi = session.get(Universities.class, 3L);
-           updateMipfi.setUni_rating("4.4");
-           updateMipfi.setHow_many_students("19.000");
-           updateMipfi.setTeacher_rating("4.5");
-        session.getTransaction().commit();
+       universityManager.saveUniversity(universities);
+       universityManager.saveUniversity(universities1);
+       universityManager.saveUniversity(universities2);
 
 
-        session.beginTransaction();
-        Universities universities3 = new Universities("HSE","","","","");
-        session.persist(universities3);
-        session.getTransaction().commit();
-
-        session.beginTransaction();
-        Universities universities4 = new Universities("SYNERGY","-100","1 млн","1.0","-0.1");
-        session.persist(universities4);
-        session.getTransaction().commit();
 
 
-     session.close();
+        groupManager.entityRelationGroup(universities,group); //        group.setUniversitiesList(List.of(universities));
+        groupManager.entityRelationGroup(universities1,group);  //        group.setUniversitiesList(List.of(universities1));
+        groupManager.entityRelationGroup(universities2,group1); //        group1.setUniversitiesList(List.of(universities2));
+//        profiles.setUniversities(universities);
+//        universities.setProfiles(profiles);
+
+//       var session = sessionFactory.openSession();
+//       group = session.get(Group.class, 1L);
+//       List<Universities> universitiesList = group.getUniversitiesList();
+//       session.close();   <<<1>>>
+
+//        var session = sessionFactory.openSession();
+//        group = session.get(Group.class, 1L);
+//        session.close();
+//        List<Universities> universitiesList = group.getUniversitiesList();
+//        universitiesList.forEach(t -> System.out.println(universitiesList));  //example exception LaziInitial
+          //решение этой проблемы - fetch = FetchType.EAGER
+
+        System.out.println("----".repeat(50));
+        groupManager.findAll();   //Problem n+1 запроса, решение fetch = FetchType.Lazy (но он не спасает он n+1 запроса)
+
+        courseManager.saveCourse(course);
+        courseManager.saveCourse(course1);
+        courseManager.saveCourse(course2);
+        System.out.println("----".repeat(50));
+        courseManager.enrollUnviversityToCourse(1L, 1L);
+        courseManager.enrollUnviversityToCourse(2L, 1L);
+        courseManager.enrollUnviversityToCourse(3L, 1L);
+
+        universities = universityManager.getByIdUniversity(1L);
+        universities.getCourseList().add(course);
+        universities.getCourseList().add(course1);
+        universities.getCourseList().add(course2);
+
+        System.out.println(universities);
+
+
+
+
+
+//        profiles.setUniversities(universities);
+//        universities.setProfiles(profiles);
+//        profiles.setUniversities(universities1);
+//        universities1.setProfiles(profiles1);
+        //Явно должны прописать связь между Uni - profiles.
+
+
+//        profileManager.saveProfile(profiles);
+//        profileManager.saveProfile(profiles1);
+
+
+
+
+
+
+
     }
 }

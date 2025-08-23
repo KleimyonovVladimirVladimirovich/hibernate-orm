@@ -1,1 +1,1 @@
-SELECT *;
+-- DROP TABLE profile;

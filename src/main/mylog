@@ -1,0 +1,112 @@
+//все модифицирующие добавления должны быть в транзакциях
+          session = sessionFactory.openSession();
+        session.beginTransaction();
+        session.persist(universities);
+        session.persist(universities1);
+        session.getTransaction().commit();
+           session.close();
+             //Detach state example;
+           session = sessionFactory.openSession();
+              //transtale entity from detach to persistant state
+              universities1 = session.merge(universities1);
+              session.beginTransaction();
+              universities1.setUni_rating("9.0");
+              session.getTransaction().commit();
+             // From Persistant to detach statement our entity
+              session.beginTransaction();
+              session.detach(universities1);
+              universities1.setAge("299");
+              session.getTransaction().commit();
+           session.close();
+//        Universities uni = session.get(Universities.class, 1L);
+//        System.out.println("University with 1'st Primary Key: " + uni);
+//
+//        Universities uni2 = session.createQuery(
+//                "SELECT s FROM Universities s WHERE s.id = :id", Universities.class)
+//                        .setParameter("id",1)
+//                                .getSingleResult(); //На языке GPQL
+//
+//        System.out.println("University with 1'st Primary Key: " + uni2);
+//
+//
+//
+//        session.beginTransaction();
+//        Universities uniUpdate = session.get(Universities.class, 2L);
+//        uniUpdate.setUni_rating("4.7");
+//        uniUpdate.setHow_many_students("30.000");
+//        session.getTransaction().commit();
+//
+//
+//        session.beginTransaction();
+//        Universities uniDelete = session.get(Universities.class, 2L);
+//        session.remove(uniDelete);
+//
+//        session.createQuery("DELETE FROM Universities s WHERE s.id = 2")
+//                        .executeUpdate();
+//        session.getTransaction().commit();
+//
+//        List<Universities> allUni = session
+//                .createQuery("SELECT s FROM Universities s", Universities.class)
+//                .list();
+//
+//        session.beginTransaction();
+//        session.persist(universities2);
+//
+//        session.getTransaction().commit();
+//
+//        session.beginTransaction();
+//           Universities updateMipfi = session.get(Universities.class, 3L);
+//           updateMipfi.setUni_rating("4.4");
+//           updateMipfi.setHow_many_students("19.000");
+//           updateMipfi.setTeacher_rating("4.5");
+//        session.getTransaction().commit();
+//
+//
+//        session.beginTransaction();
+//        Universities universities3 = new Universities("HSE","","","","");
+//        session.persist(universities3);
+//        session.getTransaction().commit();
+//
+//        session.beginTransaction();
+//        Universities universities4 = new Universities("SYNERGY","-100","1 млн","1.0","-0.1");
+//        session.persist(universities4);
+//        session.getTransaction().commit();
+//
+//
+//     session.close();
+
+
+    }
+//     static class LifeCycleEntity {
+//      public static void main(String[] args) {
+//       AnnotationConfigApplicationContext context =
+//               new AnnotationConfigApplicationContext("container");
+//       SessionFactory sessionFactory = context.getBean(SessionFactory.class);
+//
+//       Universities universitiesPersist = new Universities("MIT","100","","4.5","4.9");
+//       Session session = sessionFactory.openSession();
+//       session.beginTransaction();
+//       session.persist(universitiesPersist);
+//       session.getTransaction().commit();
+//
+//
+//       sessionFactory.close();
+//      }
+//    }
+
+
+
+Session session = sessionFactory.openSession();
+        session.beginTransaction();
+        session.persist(profiles);
+        session.persist(profiles1);
+        session.getTransaction().commit();
+        session.close();
+
+        session = sessionFactory.openSession();
+        universities1 = session.get(Universities.class, 2L);
+
+        session.beginTransaction();
+        session.remove(universities1);
+        session.getTransaction().commit();
+        session.close();
